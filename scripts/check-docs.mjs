@@ -7,9 +7,14 @@
  * which the app had had for months; the report document then drifted from the
  * handout, and a student found that one before we did.
  *
- * This checks the mechanical half - the words. It cannot tell you whether a
- * question is answerable or whether a described behaviour actually happens;
- * that needs a test per claim. `closeout.mjs` prints which claims have one.
+ * This checks the mechanical half - the words: retired wording, the control
+ * names the config lists and the ones the handout itself quotes in bold curly
+ * quotes, and that the handout and the report document ask the same
+ * questions. It cannot tell you whether a question is answerable or whether a
+ * described behaviour actually happens; that needs a test per claim.
+ * `closeout.mjs` prints which claims have one. Nor can it tell two things of
+ * one name apart: Module 13's cut "Order" screen passes because its stream
+ * reveal still has a column called Order.
  *
  *   node scripts/check-docs.mjs                 # every lab
  *   node scripts/check-docs.mjs m02-evolution   # one lab
@@ -50,6 +55,17 @@ export function docxText(path) {
  */
 function appStrings(sceneDir, extraDirs = []) {
   const out = new Set()
+  // Labels built at run time - `Go on to Step {s.step + 1}`, `Begin night
+  // ${s.nextNight}` - kept as patterns, each expression a wildcard, so that a
+  // handout's "Go on to Step 3" or "Begin night n" can still be matched.
+  const templates = []
+  const asTemplate = (text, exprRe) => {
+    const parts = text.split(exprRe)
+    // `${a} ${b}` has no words of its own and would match any name at all;
+    // `{a} and {b}` matched "Count words before and after separately".
+    if (parts.join('').replace(/[^\p{L}]/gu, '').length < 6) return
+    templates.push(new RegExp('^' + parts.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?') + '$'))
+  }
   const walk = (dir, literals) => {
     if (!existsSync(dir)) return
     for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -65,6 +81,8 @@ function appStrings(sceneDir, extraDirs = []) {
         ]
         if (literals || e.name.endsWith('.ts')) res.push(/'((?:[^'\\\n]|\\.){3,})'/g, /`((?:[^`\\$]|\\.){3,})`/g)
         for (const re of res) for (const m of t.matchAll(re)) out.add(m[1].trim())
+        for (const m of t.matchAll(/>\s*([A-Za-z][^<>\n]*\{[^<>\n]*\}[^<>\n]*?)\s*</g)) asTemplate(m[1], /\{[^{}]*\}/g)
+        for (const m of t.matchAll(/`([^`\n]*\$\{[^`\n]*)`/g)) asTemplate(m[1], /\$\{[^{}]*\}/g)
       }
     }
   }
@@ -72,8 +90,27 @@ function appStrings(sceneDir, extraDirs = []) {
   walk(join(ROOT, 'src/components'), false)
   walk(join(ROOT, sceneDir), true)
   for (const d of extraDirs) walk(join(ROOT, d), true)
-  return out
+  return { strings: out, templates }
 }
+
+/**
+ * Every control the handout names in bold curly quotes - **“Train both”** -
+ * with the first line it appears on. This is the convention the handouts have
+ * followed since Module 9; the earlier handouts bold controls and glossary
+ * terms alike, so they have nothing this can read.
+ */
+function quotedNames(handout) {
+  const found = new Map()
+  handout.split('\n').forEach((line, i) => {
+    for (const m of line.matchAll(/\*\*[“"]([^”"\n]+)[”"]\*\*/g)) {
+      if (!found.has(m[1])) found.set(m[1], i + 1)
+    }
+  })
+  return found
+}
+
+/** Straight and curly apostrophes count as the same letter in a name. */
+const plain = (s) => s.replace(/[’‘]/g, "'")
 
 const qNumbers = (text) => {
   const set = new Set()
@@ -120,16 +157,35 @@ function checkLab(lab) {
   }
 
   // 2. controls the documents name must exist in the scene
-  const strings = appStrings(lab.scene, lab.strings ?? [])
-  const flat = [...strings].join(' | ')
+  const { strings, templates } = appStrings(lab.scene, lab.strings ?? [])
+  const flat = plain([...strings].join(' | '))
+  // A name counts when a string of the app holds it whole, between
+  // non-letters: "Order" inside `paintOrder` is no screen called Order.
+  const exists = (name) => {
+    const n = plain(name)
+    const whole = new RegExp(`(^|[^\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}\\p{N}]|$)`, 'u')
+    return whole.test(flat) || templates.some((re) => re.test(n))
+  }
   for (const c of lab.controls ?? []) {
-    if (!flat.includes(c)) {
+    if (!exists(c)) {
       fail('app', `the documents name "${c}", which no longer exists in ${lab.scene}`)
     }
   }
   notes.push(
     `${(lab.controls ?? []).length} control names still exist in the app (of ${strings.size} strings found)`,
   )
+
+  // 2b. every control the handout itself quotes must exist too. The config's
+  // list is written once, by hand; the handout's quotes are the names students
+  // actually look for, and a handout written from stale notes names controls
+  // that a later walk cut (Module 13's "Order" screen and its switch).
+  const quoted = quotedNames(handout)
+  let kept = 0
+  for (const [name, line] of quoted) {
+    if (exists(name)) kept++
+    else fail('handout', `line ${line}: names “${name}”, which no longer exists in ${lab.scene}`)
+  }
+  if (quoted.size) notes.push(`${kept} of the ${quoted.size} control names the handout quotes still exist in the app`)
 
   // 3. both documents must ask the same questions
   const h = qNumbers(handout)
