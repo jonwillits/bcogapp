@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ProgressStore } from '../../../sim/social/progress/store'
 import type { RawStorage } from '../../../sim/social/progress/storage'
@@ -151,23 +151,34 @@ describe('runs and the table', () => {
     expect(Object.values(new ArenaStore(1, new ProgressStore(memoryStorage(), 1)).letters).sort()).toEqual(['A', 'B', 'C', 'D', 'E'])
     expect(new ArenaStore(3, new ProgressStore(memoryStorage(), 3)).letters).toEqual(new ArenaStore(3, new ProgressStore(memoryStorage(), 3)).letters)
   })
-  it('the trials play out on a timer at the speed set: a trial takes trialSeconds of wall clock, and there is no Skip ahead button', async () => {
-    const { store, ctx } = fresh(8)
-    store.open(1)
-    store.begin()
-    commitAll(store, 1)
-    store.setTrialSeconds(0.2)
-    store.runAll('T1')
-    expect(store.playing).not.toBeNull()
-    expect(store.runs.length).toBe(5)
-    await new Promise((r) => setTimeout(r, 160))
-    // At 0.2 s a trial, 160 ms is most of a trial on the view's 1.2 s timeline.
-    expect(store.playing!.clock + store.playing!.index * 1.2).toBeGreaterThan(0.6)
-    const leftHtml = renderToStaticMarkup(<Left ctx={ctx} />)
-    expect(leftHtml).not.toContain('Skip ahead')
-    expect(leftHtml).toContain('seconds a trial')
-    store.skipToResult()
-    expect(store.playing).toBeNull()
-    expect(store.trialOnView!.run.trials.length).toBe(20)
+  it('the trials play out on a timer at the speed set: a trial takes trialSeconds of wall clock, and there is no Skip ahead button', () => {
+    // The clock is vitest's, not the machine's: on a real clock this test failed
+    // when the whole suite ran under load (the closeout of 2026-12-11).
+    vi.useFakeTimers()
+    try {
+      const { store, ctx } = fresh(8)
+      store.open(1)
+      store.begin()
+      commitAll(store, 1)
+      store.setTrialSeconds(0.2)
+      store.runAll('T1')
+      expect(store.playing).not.toBeNull()
+      expect(store.runs.length).toBe(5)
+      vi.advanceTimersByTime(160)
+      // At 0.2 s a trial, 160 ms is three ticks of 50 ms: three quarters of the view's 1.2 s timeline, still in the first trial.
+      expect(store.playing!.index).toBe(0)
+      expect(store.playing!.clock).toBeCloseTo(0.9, 6)
+      vi.advanceTimersByTime(90)
+      // By 250 ms the first trial, 200 ms long, is over and the second is on view.
+      expect(store.playing!.index).toBe(1)
+      const leftHtml = renderToStaticMarkup(<Left ctx={ctx} />)
+      expect(leftHtml).not.toContain('Skip ahead')
+      expect(leftHtml).toContain('seconds a trial')
+      store.skipToResult()
+      expect(store.playing).toBeNull()
+      expect(store.trialOnView!.run.trials.length).toBe(20)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
