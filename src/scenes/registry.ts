@@ -212,10 +212,10 @@ export const scenes: SceneManifest[] = [
     blurb:
       'Lab 7. The animal becomes a fish, holding its place in a murky stream while smells drift down to it. Draw one line between an eel and a harmless sucker, find out whether a fish is jumpy or blind, and then give its network the hidden layer that Labs 4 and 5 did not allow. The third stage of the evolving-creature engine.',
     mode: 'both',
-    status: 'building',
+    status: 'done',
     Component: FishScene,
-    // The handout is written after the build and Jon's walk-through, from the
-    // as-built notes, so the fetch fails until it lands.
+    // The handout was written after the build and Jon's walk-through, from the
+    // as-built notes; the notYet line shows only if the fetch fails.
     lab: {
       rawUrl: `${INTRO_RAW}/pattern_recognition/fish_lab/fish_lab.md`,
       sourceUrl: `${INTRO_BLOB}/pattern_recognition/fish_lab/fish_lab.md`,
@@ -232,8 +232,8 @@ export const scenes: SceneManifest[] = [
     mode: 'both',
     status: 'done',
     Component: ObjectsScene,
-    // The handout is written after the build and Jon's walk-through, from the
-    // as-built notes, so the fetch fails until it lands.
+    // The handout was written after the build and Jon's walk-through, from the
+    // as-built notes; the notYet line shows only if the fetch fails.
     lab: {
       rawUrl: `${INTRO_RAW}/perception_and_action/object_lab/object_lab.md`,
       sourceUrl: `${INTRO_BLOB}/perception_and_action/object_lab/object_lab.md`,
@@ -250,10 +250,10 @@ export const scenes: SceneManifest[] = [
     blurb:
       'Lab 9. The animal becomes a small mammal on the forest floor at night, and for the first time you move through a 3D world rather than looking into one. Find the nest in the dark and by moonlight, run a plus maze, a water maze and Tolman’s radiating paths on rats that each rely on one kind of knowledge, then be the rat while simulated head-direction, place, grid and border cells fire beside the view. The fourth stage of the evolving-creature engine.',
     mode: 'both',
-    status: 'building',
+    status: 'done',
     Component: RatScene,
-    // The handout is written after the build and Jon's walk-through, from the
-    // as-built notes, so the fetch fails until it lands.
+    // The handout was written after the build and Jon's walk-through, from the
+    // as-built notes; the notYet line shows only if the fetch fails.
     lab: {
       rawUrl: `${INTRO_RAW}/spatial_cognition/way_home_lab/way_home_lab.md`,
       sourceUrl: `${INTRO_BLOB}/spatial_cognition/way_home_lab/way_home_lab.md`,
@@ -268,10 +268,10 @@ export const scenes: SceneManifest[] = [
     blurb:
       'Lab 10. First you are the subject: lists of words, two ways to study, and a room you will be asked about. Then you are the small mammal of Lab 9, foraging at the same logs over six nights, where what is usually true is not what is true tonight. Then you look inside programs that forage on your own nights: a tendency, a fast store, and a slow learner. The fifth stage of the evolving-creature engine.',
     mode: 'both',
-    status: 'building',
+    status: 'done',
     Component: MemoryScene,
-    // The handout is written after the build and Jon's walk-through, from the
-    // as-built notes, so the fetch fails until it lands.
+    // The handout was written after the build and Jon's walk-through, from the
+    // as-built notes; the notYet line shows only if the fetch fails.
     lab: {
       rawUrl: `${INTRO_RAW}/memory_and_generative_models/last_night_lab/last_night_lab.md`,
       sourceUrl: `${INTRO_BLOB}/memory_and_generative_models/last_night_lab/last_night_lab.md`,
@@ -286,10 +286,11 @@ export const scenes: SceneManifest[] = [
     blurb:
       'Lab 11. Play the repeated Prisoner’s Dilemma against six hidden partners, then run tournaments, a rule that predicts its partners, and a grid where no rule stays on top. Describe films of moving shapes and judge where a dot is heading. Test five hidden chimpanzees in an arena. Judge the members of two groups. Then be a macaque at a table, with two of its premotor cells on screen. The sixth stage of the creature spine, and the first with hands.',
     mode: 'both',
-    status: 'building',
+    status: 'done',
     Component: SocialScene,
-    // The handout is written after the build and Jon's walk-through, from the
-    // as-built notes, so the fetch fails until it lands.
+    // The handout was written 2026-11-04, after the build and Jon's
+    // walk-through, from the as-built notes; the notYet line shows only if the
+    // fetch fails.
     lab: {
       rawUrl: `${INTRO_RAW}/social_cognition/among_others_lab/among_others_lab.md`,
       sourceUrl: `${INTRO_BLOB}/social_cognition/among_others_lab/among_others_lab.md`,
@@ -304,10 +305,11 @@ export const scenes: SceneManifest[] = [
     blurb:
       'Lab 12. Choose among hypothetical gambles and delays, and wait at two dispensers. Solve the Tower of Hanoi and see your own path on the graph of every arrangement, run five procedures on the puzzle, and pay a point for every look ahead through trees of hidden numbers. Control a Homo erectus-like hominin through two days on a range, then diagnose five hidden hominins with a chain of six tests. Grow corn in four trays and compute heritability. The seventh stage of the creature spine.',
     mode: 'both',
-    status: 'building',
+    status: 'done',
     Component: PlanningScene,
-    // The handout is written after the build and Jon's walk-through, from the
-    // as-built notes, so the fetch fails until it lands.
+    // The handout was written 2026-11-11, after the build and Jon's
+    // walk-through, from the as-built notes; the notYet line shows only if the
+    // fetch fails.
     lab: {
       rawUrl: `${INTRO_RAW}/planning_and_decisionmaking/thinking_ahead_lab/thinking_ahead_lab.md`,
       sourceUrl: `${INTRO_BLOB}/planning_and_decisionmaking/thinking_ahead_lab/thinking_ahead_lab.md`,
@@ -322,7 +324,7 @@ export const scenes: SceneManifest[] = [
     blurb:
       'Lab 13. No creature and no 3D world: you are the listener, the learner, and the experimenter. Read spectrograms, label synthetic syllables, and train a small network to label them. Hear a made-up language with no pauses, find its words on a board, and run three programs that find words in their own ways. Learn what new words refer to from ambiguous scenes, and run two models on your own choices. Then look inside a count model, a simple recurrent network, and a transformer trained on one small corpus.',
     mode: 'both',
-    status: 'building',
+    status: 'done',
     Component: LanguageScene,
     // The handout was written 2026-11-23, after the build and Jon's
     // walk-through, from the as-built notes; the notYet line shows only if the
